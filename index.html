@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>NEON DEVIL SHOOTER - VITESSE MAX</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="game">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-panel hud-tl">
+      <div class="hud-label">SCORE</div>
+      <div id="scoreDisplay" class="hud-value score-value">0</div>
+      <div id="highScoreDisplay" class="hud-sub">BEST <span id="bestScore">0</span></div>
+      <div id="comboContainer" class="combo-container hidden">
+        <div class="combo-label">COMBO</div>
+        <div id="comboDisplay" class="combo-value">x1</div>
+        <div class="combo-bar"><div id="comboFill" class="combo-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-panel hud-tr">
+      <div class="hud-label">ENERGY CORES</div>
+      <div class="lives-display">
+        <div class="life-cell active" id="life-0"><div class="life-hex"></div></div>
+        <div class="life-cell active" id="life-1"><div class="life-hex"></div></div>
+        <div class="life-cell active" id="life-2"><div class="life-hex"></div></div>
+      </div>
+    </div>
+    <div class="hud-panel hud-bl">
+      <div class="hud-label">WAVE</div>
+      <div id="levelDisplay" class="hud-value level-value">01</div>
+      <div class="wave-progress-wrap">
+        <div class="wave-progress"><div id="waveFill" class="wave-fill"></div></div>
+        <div id="waveKills" class="wave-kills">0 / 0</div>
+      </div>
+    </div>
+    <div class="hud-panel hud-bc hidden" id="powerupHud">
+      <div class="hud-label">POWER-UP</div>
+      <div id="powerupName" class="powerup-name">-</div>
+      <div class="powerup-timer"><div id="powerupFill" class="powerup-fill"></div></div>
+    </div>
+    <div class="hud-center-top">
+      <button id="muteBtn" class="hud-btn" title="Mute">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path id="muteWave" d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+      </button>
+      <button id="pauseBtn" class="hud-btn" title="Pause">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- START -->
+  <div id="startOverlay" class="overlay active">
+    <div class="overlay-bg"></div>
+    <div class="overlay-content">
+      <div style="text-align:center">
+        <span class="logo-devil">👾</span>
+        <h1 class="game-title">NEON DEVIL<span>SHOOTER</span></h1>
+        <div class="title-sub">ENHANCED EDITION</div>
+      </div>
+      <div class="stat-item"><span class="stat-label">MEILLEUR SCORE</span><span id="startBest" class="stat-value">0</span></div>
+      <div class="controls-hint">
+        <div class="hint-row"><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> Déplacer</div>
+        <div class="hint-row"><kbd>SPACE</kbd>/<kbd>Clic</kbd> Tirer</div>
+        <div class="hint-row"><kbd>P</kbd>/<kbd>ESC</kbd> Pause</div>
+      </div>
+      <button id="startBtn" class="overlay-btn primary"><span>LANCER LA MISSION</span><div class="rpl"></div></button>
+    </div>
+    <div class="scanline"></div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="gameoverOverlay" class="overlay hidden">
+    <div class="overlay-bg"></div>
+    <div class="overlay-content">
+      <div style="text-align:center">
+        <span class="skull-icon">💀</span>
+        <div class="gameover-title">SIGNAL PERDU</div>
+        <div class="gameover-sub">MISSION ÉCHOUÉE</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-label">SCORE</div><div id="goScore" class="stat-big">0</div></div>
+        <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-label">RECORD</div><div id="goBest" class="stat-big">0</div></div>
+        <div class="stat-card"><div class="stat-icon">💥</div><div class="stat-label">KILLS</div><div id="goKills" class="stat-big">0</div></div>
+        <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-label">MAX COMBO</div><div id="goCombo" class="stat-big">x0</div></div>
+        <div class="stat-card"><div class="stat-icon">🌊</div><div class="stat-label">VAGUE</div><div id="goWave" class="stat-big">0</div></div>
+        <div class="stat-card new-best hidden" id="newBestBadge"><div class="stat-icon">⭐</div><div class="stat-label">NOUVEAU RECORD</div><div class="stat-big">!</div></div>
+      </div>
+      <div class="overlay-btns">
+        <button id="restartBtn" class="overlay-btn primary"><span>REJOUER</span><div class="rpl"></div></button>
+        <button id="menuBtn" class="overlay-btn secondary"><span>MENU</span><div class="rpl"></div></button>
+      </div>
+    </div>
+    <div class="scanline"></div>
+  </div>
+
+  <!-- PAUSE -->
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="overlay-bg"></div>
+    <div class="overlay-content">
+      <div class="pause-icon">⏸</div>
+      <div class="pause-title">PAUSE</div>
+      <div class="pause-stats">
+        <div class="stat-item"><span class="stat-label">SCORE</span><span id="pauseScore" class="stat-value">0</span></div>
+        <div class="stat-item"><span class="stat-label">VAGUE</span><span id="pauseWave" class="stat-value">1</span></div>
+      </div>
+      <div class="overlay-btns">
+        <button id="resumeBtn" class="overlay-btn primary"><span>REPRENDRE</span><div class="rpl"></div></button>
+        <button id="pauseMenuBtn" class="overlay-btn secondary"><span>QUITTER</span><div class="rpl"></div></button>
+      </div>
+    </div>
+    <div class="scanline"></div>
+  </div>
+
+  <!-- Level flash -->
+  <div id="levelupOverlay" class="hidden" style="position:absolute;inset:0;z-index:25;pointer-events:none;background:radial-gradient(ellipse at center,rgba(57,255,20,.35),rgba(0,245,255,.1) 55%,transparent 80%)"></div>
+
+  <!-- Mobile controls -->
+  <div id="mobileControls">
+    <div class="dpad">
+      <button class="dpad-btn dpad-up" data-dir="up">▲</button>
+      <button class="dpad-btn dpad-left" data-dir="left">◀</button>
+      <div class="dpad-center"></div>
+      <button class="dpad-btn dpad-right" data-dir="right">▶</button>
+      <button class="dpad-btn dpad-down" data-dir="down">▼</button>
+    </div>
+    <div class="action-area">
+      <button id="fireBtn" class="fire-btn">
+        <span class="fire-icon">⚡</span>
+        <span class="fire-label">FIRE</span>
+        <div class="fire-ring"></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
